@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card login">
+{% if stage == "login" %}
+    <h1>Welcome to SecureVault</h1>
+    <p>Sign in to access your account.</p>
+
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Username</label>
+        <input name="username" required autocomplete="username">
+        <label>Password</label>
+        <input type="password" name="password" required
+               autocomplete="current-password">
+        <button type="submit">Sign in</button>
+    </form>
+{% else %}
+    <h1>Two-factor authentication</h1>
+    <p>Enter the six-digit code from your authenticator.</p>
+
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Verification code</label>
+        <input name="code" inputmode="numeric"
+               pattern="[0-9]{6}" maxlength="6" required
+               autocomplete="one-time-code">
+        <button type="submit">Verify identity</button>
+    </form>
+{% endif %}
+
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+</section>
+{% endblock %}

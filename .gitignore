@@ -1,0 +1,33 @@
+# Private runtime material
+keys/
+tls/
+*.key
+*.pem
+*.pfx
+*.p12
+*.cer
+*.crt
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*-enrollment.png
+.env
+.env.*
+!.env.example
+
+# Local Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+
+# Local evidence and submissions
+*.zip
+*.pdf
+*.docx
+evidence/
+screenshots/

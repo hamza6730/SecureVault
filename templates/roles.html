@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+    <h1>{{ user.role | title }} Dashboard</h1>
+    <p>Signed in as {{ user.username }}</p>
+
+    <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button>Sign out</button>
+    </form>
+</section>
+
+{% if user.role == "customer" %}
+
+<section class="card">
+    <h2>My profile</h2>
+    <p>Name: {{ profile.name }}</p>
+    <p>CNIC: {{ profile.cnic }}</p>
+    <p>Monthly income: PKR {{ profile.income }}</p>
+</section>
+
+<section class="card">
+    <h2>Apply for a loan</h2>
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Loan amount (PKR)</label>
+        <input type="number" name="amount" min="1000"
+               max="1000000" required>
+        <label>Purpose (fictional lab data only)</label>
+        <input name="purpose" maxlength="120" required>
+        <button>Submit application</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2>My loan applications</h2>
+    <table>
+        <tr><th>ID</th><th>Amount</th><th>Purpose</th><th>Status</th></tr>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.id }}</td>
+            <td>PKR {{ row.amount }}</td>
+            <td>{{ row.purpose }}</td>
+            <td>{{ row.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% elif user.role == "officer" %}
+
+<section class="card">
+    <h2>Assigned loan applications</h2>
+    <p>Customer identity numbers are restricted.</p>
+
+    {% for row in rows %}
+    <div class="loan">
+        <h3>Loan #{{ row.id }} — {{ row.status }}</h3>
+        <p>Customer: {{ row.name }}</p>
+        <p>Income: PKR {{ row.income }}</p>
+        <p>Amount: PKR {{ row.amount }}</p>
+        <p>Purpose: {{ row.purpose }}</p>
+
+        {% if row.status == "Pending" %}
+        <form method="post"
+              action="{{ url_for('loans.decision', loan_id=row.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button name="status" value="Approved">Approve</button>
+            <button class="danger" name="status" value="Rejected">Reject</button>
+        </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <p>No assigned loans yet.</p>
+    {% endfor %}
+</section>
+
+{% elif user.role == "auditor" %}
+
+<section class="card">
+    <h2>Audit integrity</h2>
+
+    {% if valid %}
+    <div class="status">Integrity verified — {{ count }} entries</div>
+    {% else %}
+    <div class="error">Tampering detected in entry {{ bad_id }}</div>
+    {% endif %}
+
+    <table>
+        <tr><th>ID</th><th>Actor</th><th>Action</th>
+            <th>Target</th><th>Details</th></tr>
+
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.id }}</td>
+            <td>{{ row.actor_id }}</td>
+            <td>{{ row.action }}</td>
+            <td>{{ row.target }}</td>
+            <td>{{ row.details }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% elif user.role == "admin" %}
+
+<section class="card">
+    <h2>System statistics</h2>
+    <p>Registered accounts: {{ rows | length }}</p>
+    <p>Total loan applications: {{ total_loans }}</p>
+
+    <table>
+        <tr><th>Username</th><th>Role</th></tr>
+        {% for row in rows %}
+        <tr><td>{{ row.username }}</td><td>{{ row.role }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+
+{% endif %}
+{% endblock %}
